@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Contact } from './entities/contact.entity.js';
 import { ClientProxy } from '@nestjs/microservices';
+import { clientIp } from './client-ip.js';
 
 @Injectable()
 export class ContactService {
@@ -20,10 +21,7 @@ export class ContactService {
     
   ) {}
   async create(createContactDto: CreateContactDto, request: Request) {
-    const xForwardedFor = request.headers['x-forwarded-for'];
-    const ip = Array.isArray(xForwardedFor)
-      ? xForwardedFor[0]
-      : xForwardedFor || request.ip;
+    const ip = clientIp(request);
     this.logger.log(`IP address: ${ip}`);
 
     const contact = this.contactRepository.create({

@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { envs } from '../../config/env.js';
+import { clientIp } from '../client-ip.js';
 
 @Injectable()
 export class CaptchaGuard implements CanActivate {
@@ -15,14 +16,7 @@ export class CaptchaGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request: Request = context.switchToHttp().getRequest();
     const captchaToken = request.headers['turnstile-response'];
-    // Express normaliza los nombres de headers a minúsculas
-    const forwardedFor = request.headers['x-forwarded-for'];
-    const ip =
-      request.headers['cf-connecting-ip'] ||
-      (typeof forwardedFor === 'string'
-        ? forwardedFor.split(',')[0].trim()
-        : forwardedFor?.[0]) ||
-      'unknown';
+    const ip = clientIp(request);
 
     if (typeof captchaToken !== 'string' || !captchaToken) {
       throw new ForbiddenException('No puedes acceder a esta ruta');
